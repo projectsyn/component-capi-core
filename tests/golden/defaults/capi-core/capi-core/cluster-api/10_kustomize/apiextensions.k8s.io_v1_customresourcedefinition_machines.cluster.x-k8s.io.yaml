@@ -3,7 +3,6 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     cert-manager.io/inject-ca-from: syn-cluster-api/capi-serving-cert
-    controller-gen.kubebuilder.io/version: v0.21.0
   labels:
     app.kubernetes.io/managed-by: commodore
     cluster.x-k8s.io/provider: cluster-api
@@ -204,7 +203,7 @@ spec:
               nodeDeletionTimeout:
                 description: |-
                   nodeDeletionTimeout defines how long the controller will attempt to delete the Node that the Machine
-                  hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+                  hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                   Defaults to 10 seconds.
                 type: string
               nodeDrainTimeout:
@@ -453,6 +452,13 @@ spec:
                   deletion contains information relating to removal of the Machine.
                   Only present when the Machine has a deletionTimestamp and drain or wait for volume detach started.
                 properties:
+                  nodeDeletionStartTime:
+                    description: |-
+                      nodeDeletionStartTime is the time when the deletion of the Node started and is used to determine
+                      if the NodeDeletionTimeout is exceeded.
+                      Only present when the Machine has a deletionTimestamp and deleting the Node had been started.
+                    format: date-time
+                    type: string
                   nodeDrainStartTime:
                     description: |-
                       nodeDrainStartTime is the time when the drain of the node started and is used to determine
@@ -575,6 +581,9 @@ spec:
                     description: OS Image reported by the node from /etc/os-release
                       (e.g. Debian GNU/Linux 7 (wheezy)).
                     type: string
+                  runningInUserNamespace:
+                    description: Whether the node is running in a user namespace.
+                    type: boolean
                   swap:
                     description: Swap Info reported by the node.
                     properties:
@@ -899,7 +908,7 @@ spec:
                   nodeDeletionTimeoutSeconds:
                     description: |-
                       nodeDeletionTimeoutSeconds defines how long the controller will attempt to delete the Node that the Machine
-                      hosts after the Machine is marked for deletion. A duration of 0 will retry deletion indefinitely.
+                      hosts, measured from when the deletion of the Node started. A duration of 0 will retry deletion indefinitely.
                       Defaults to 10 seconds.
                     format: int32
                     minimum: 0
@@ -1220,6 +1229,13 @@ spec:
                   deletion contains information relating to removal of the Machine.
                   Only present when the Machine has a deletionTimestamp and drain or wait for volume detach started.
                 properties:
+                  nodeDeletionStartTime:
+                    description: |-
+                      nodeDeletionStartTime is the time when the deletion of the Node started and is used to determine
+                      if the nodeDeletionTimeoutSeconds is exceeded.
+                      Only present when the Machine has a deletionTimestamp and deleting the Node had been started.
+                    format: date-time
+                    type: string
                   nodeDrainStartTime:
                     description: |-
                       nodeDrainStartTime is the time when the drain of the node started and is used to determine
@@ -1433,6 +1449,9 @@ spec:
                     description: OS Image reported by the node from /etc/os-release
                       (e.g. Debian GNU/Linux 7 (wheezy)).
                     type: string
+                  runningInUserNamespace:
+                    description: Whether the node is running in a user namespace.
+                    type: boolean
                   swap:
                     description: Swap Info reported by the node.
                     properties:
